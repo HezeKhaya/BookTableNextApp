@@ -1,0 +1,134 @@
+.container {
+  position: fixed;
+  z-index: var(--z-toast);
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--mobile-dock-height) + env(safe-area-inset-bottom, 0px) + 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  background: var(--text-primary);
+  color: var(--primary-foreground);
+  border-radius: var(--radius-pill);
+  padding: 11px 16px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  box-shadow: var(--shadow-float);
+  animation: toastIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.iconSuccess {
+  color: #6EE7B7;
+}
+
+.iconError {
+  color: #FDA4AF;
+}
+
+.iconInfo {
+  color: #A8DAC5;
+}
+
+.message {
+  word-break: break-word;
+}
+
+.confirmMessage {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.confirmActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 100%;
+}
+
+.cancelBtn {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.cancelBtn:hover {
+  background: var(--border-subtle);
+}
+
+.cancelBtn:active {
+  transform: scale(0.975);
+}
+
+.confirmBtn {
+  min-height: 42px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.confirmBtn:hover {
+  background: var(--primary-hover);
+}
+
+.confirmBtn:active {
+  transform: scale(0.975);
+}
+
+.confirmBtnDestructive {
+  background: var(--status-danger-fg);
+  color: var(--primary-foreground);
+}
+
+.confirmBtnDestructive:hover {
+  background: #881030;
+}
+
+@media (min-width: 768px) {
+  .container {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+    align-items: flex-end;
+    max-width: 420px;
+  }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

@@ -1,0 +1,631 @@
+.shell {
+  min-height: 100dvh;
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Desktop Sidebar (hidden on mobile) ────────────────────── */
+.sidebar {
+  display: none;
+}
+
+/* ── Mobile Top Header ─────────────────────────────────────── */
+.mobileHeader {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-nav);
+  background: var(--bg-canvas);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+
+.mobileBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mobileBrandIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mobileBrandText {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.mobileHeaderRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.invoicesPill {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow-card);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.invoicesPillActive {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.avatarBtn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  border: 1.5px solid var(--primary-border);
+  color: var(--primary);
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 120ms ease, background-color 140ms ease;
+}
+
+.avatarBtn:active {
+  transform: scale(0.95);
+}
+
+.avatarDot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--status-pending-fg);
+  border: 2px solid var(--bg-canvas);
+}
+
+/* ── Main Content Area ─────────────────────────────────────── */
+.main {
+  flex: 1 1 auto;
+  width: 100%;
+  padding: 4px 16px calc(var(--mobile-dock-height) + env(safe-area-inset-bottom, 0px) + 28px);
+}
+
+.contentInner {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
+/* ── Floating Mobile Bottom Pill Dock ──────────────────────── */
+.mobileDockWrap {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-nav);
+  pointer-events: none;
+}
+
+.mobileDock {
+  pointer-events: auto;
+  height: 64px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-float);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  padding: 0 6px;
+}
+
+.dockItem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 48px;
+  color: var(--text-muted);
+  border-radius: var(--radius-pill);
+  transition: color 140ms ease;
+}
+
+.dockItemActive {
+  color: var(--primary);
+}
+
+.dockIconWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dockDotPending {
+  position: absolute;
+  top: -2px;
+  right: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--status-pending-fg);
+  border: 1.5px solid var(--bg-surface);
+}
+
+.dockDotReady {
+  position: absolute;
+  top: -2px;
+  right: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--status-paid-fg);
+  border: 1.5px solid var(--bg-surface);
+}
+
+.dockLabel {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.fabSlot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fabBtn {
+  width: 48px;
+  height: 48px;
+  transform: translateY(-24px);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: var(--shadow-fab);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--bg-canvas);
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.fabBtn:hover {
+  background: var(--primary-hover);
+}
+
+.fabBtn:active {
+  transform: translateY(-24px) scale(0.95);
+}
+
+/* ── Quick Actions Sheet & Account Sheet ───────────────────── */
+.quickGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quickActionCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+.quickActionCard:hover {
+  border-color: var(--border-strong);
+}
+
+.quickActionCard:active {
+  transform: scale(0.985);
+}
+
+.quickActionPrimary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.quickActionPrimary .quickActionDesc {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.quickActionIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.quickActionPrimary .quickActionIcon {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--primary-foreground);
+}
+
+.quickActionBody {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.quickActionTitle {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.quickActionDesc {
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.quickDivider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 6px 0;
+}
+
+.quickShortcuts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.shortcutBtn {
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.shortcutBtn:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface-alt);
+}
+
+.shortcutBadge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--status-pending-bg);
+  color: var(--status-pending-fg);
+}
+
+/* Account sheet (mobile) */
+.accountSheetCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  margin-bottom: 14px;
+}
+
+.accountAvatarLg {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.accountName {
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.accountRole {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.accountActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.accountLinkBtn {
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.accountLinkLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.signOutFullBtn {
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--status-danger-bg);
+  color: var(--status-danger-fg);
+  border: 1px solid var(--status-danger-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* ── Desktop Layout (>= 768px) ─────────────────────────────── */
+@media (min-width: 768px) {
+  .shell {
+    flex-direction: row;
+  }
+
+  .mobileHeader,
+  .mobileDockWrap {
+    display: none;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px 16px;
+    z-index: var(--z-nav);
+  }
+
+  .sidebarBrand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 22px;
+  }
+
+  .sidebarBrandIcon {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .sidebarBrandName {
+    font-family: var(--font-display), var(--font-sans), sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .sidebarBrandSub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .sidebarNav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 auto;
+  }
+
+  .navItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    font-family: var(--font-display), var(--font-sans), sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .navItem:hover {
+    background: var(--bg-surface-alt);
+    color: var(--text-primary);
+  }
+
+  .navItemActive {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .navItemActive:hover {
+    background: var(--primary-hover);
+    color: var(--primary-foreground);
+  }
+
+  .navItemLeft {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .navBadge {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-sans), sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .navBadgePending {
+    background: var(--status-pending-bg);
+    color: var(--status-pending-fg);
+    border: 1px solid var(--status-pending-border);
+  }
+
+  .navBadgeReady {
+    background: var(--status-paid-bg);
+    color: var(--status-paid-fg);
+    border: 1px solid var(--status-paid-border);
+  }
+
+  .navItemActive .navBadge {
+    background: rgba(255, 255, 255, 0.22);
+    color: var(--primary-foreground);
+    border-color: transparent;
+  }
+
+  .profileCard {
+    margin-top: 16px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .profileTop {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .profileAvatar {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-pill);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-family: var(--font-display), sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .profileMeta {
+    min-width: 0;
+  }
+
+  .profileName {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .profileRole {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .signOutBtn {
+    width: 100%;
+    min-height: 36px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface-alt);
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .signOutBtn:hover {
+    background: var(--status-danger-bg);
+    color: var(--status-danger-fg);
+  }
+
+  .main {
+    margin-left: var(--sidebar-width);
+    padding: 28px 32px 48px;
+  }
+}

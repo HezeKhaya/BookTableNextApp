@@ -1,21 +1,34 @@
 'use server';
 
 import { createClient } from '@/utils/supabase/server';
+import { revalidatePath } from 'next/cache';
 import { User } from '@/types/database.types';
 
+const ROLE_LABELS: Record<number, string> = {
+    1: 'Pending Approval',
+    2: 'Book Keeper',
+    3: 'System Admin',
+};
+
+function getRoleLabel(roleId: number, dbRoleName?: string | null): string {
+    if (roleId === 1) return 'Pending Approval';
+    if (roleId === 2) return 'Book Keeper';
+    if (roleId === 3) return 'System Admin';
+    return dbRoleName || ROLE_LABELS[roleId] || 'Pending Approval';
+}
+
 export async function signupAction(formData: FormData) {
-    const firstName = formData.get('firstName') as string;
-    const lastName = formData.get('lastName') as string;
-    const email = formData.get('email') as string;
+    const firstName = (formData.get('firstName') as string)?.trim();
+    const lastName = (formData.get('lastName') as string)?.trim();
+    const email = (formData.get('email') as string)?.trim();
     const password = formData.get('password') as string;
-    const phoneNumber = formData.get('phoneNumber') as string;
+    const phoneNumber = (formData.get('phoneNumber') as string)?.trim();
 
     if (!email || !password || !firstName || !lastName || !phoneNumber) {
         return { error: 'All fields are required' };
     }
 
-    // Validate South African Phone Number
-    // Must start with 0 and have 10 digits
+    // Validate South African Phone Number (10 digits starting with 0)
     const phoneRegex = /^0\d{9}$/;
     if (!phoneRegex.test(phoneNumber)) {
         return { error: 'Invalid phone number. It must be a valid South African number (10 digits starting with 0).' };
@@ -23,10 +36,7 @@ export async function signupAction(formData: FormData) {
 
     try {
         const supabase = await createClient();
-        
-        // 1. Check if user exists (Optional but good for UX if Supabase doesn't return a clear error)
-        // Note: Supabase auth.signUp handles duplicate emails with an obfuscated message by default if not configured securely, 
-        // but we'll let it handle it.
+
         const { data, error } = await supabase.auth.signUp({
             email,
             password,
@@ -35,9 +45,9 @@ export async function signupAction(formData: FormData) {
                     first_name: firstName,
                     last_name: lastName,
                     phone_number: phoneNumber,
-                    role_id: 2 // Default role
-                }
-            }
+                    role_id: 1, // Pending Approval until a System Admin activates the account
+                },
+            },
         });
 
         if (error) {
@@ -48,15 +58,13 @@ export async function signupAction(formData: FormData) {
             return { error: 'Failed to create account. User not returned.' };
         }
 
-        // Return a constructed User object for the UI representation
-        // The actual database insert into the `users` table will be handled by the SQL trigger.
         const newUser: User = {
             id: data.user.id,
-            email: email,
+            email,
             first_name: firstName,
             last_name: lastName,
             phone_number: phoneNumber,
-            role_id: 2
+            role_id: 1,
         };
 
         return { user: newUser };
@@ -69,7 +77,7 @@ export async function signupAction(formData: FormData) {
 }
 
 export async function loginAction(formData: FormData) {
-    const email = formData.get('email') as string;
+    const email = (formData.get('email') as string)?.trim();
     const password = formData.get('password') as string;
 
     if (!email || !password) {
@@ -79,22 +87,19 @@ export async function loginAction(formData: FormData) {
     try {
         const supabase = await createClient();
 
-        // 1. Authenticate with Supabase
         const { data, error } = await supabase.auth.signInWithPassword({
             email,
-            password
+            password,
         });
 
         if (error) {
-            return { error: 'Supabase Auth Error: ' + error.message };
+            return { error: error.message };
         }
 
         if (!data.user) {
             return { error: 'Invalid email or password' };
         }
 
-        // 2. Fetch the custom user profile to match the old return type `User`
-        // We need to fetch from `users` table because `auth.users` only contains auth data
         const { data: userProfile, error: profileError } = await supabase
             .from('users')
             .select('*')
@@ -114,13 +119,29 @@ export async function loginAction(formData: FormData) {
     }
 }
 
+export async function signOutAction() {
+    try {
+        const supabase = await createClient();
+        const { error } = await supabase.auth.signOut();
+        if (error) {
+            return { error: error.message };
+        }
+        revalidatePath('/', 'layout');
+        return { success: true };
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return { error: error.message };
+        }
+        return { error: 'Failed to sign out' };
+    }
+}
+
 export async function getClientProfile(userId: string) {
     if (!userId) return { error: 'No user ID provided' };
 
     try {
         const supabase = await createClient();
 
-        // 1. Fetch User (maybe missing if trigger failed or Google Auth hasn't populated it yet)
         const { data: userProfile, error: profileError } = await supabase
             .from('users')
             .select('*')
@@ -128,28 +149,21 @@ export async function getClientProfile(userId: string) {
             .maybeSingle();
 
         if (profileError || !userProfile) {
-            console.error('Failed to fetch user profile (might be a new Google Auth user):', profileError);
+            console.error('Failed to fetch user profile:', profileError);
             return { error: 'User profile not found in database.' };
         }
 
-        // 2. Fetch Role
-        let roleName = 'Member';
+        let dbRoleName: string | null = null;
         if (userProfile.role_id) {
-            const { data: roleData, error: roleError } = await supabase
+            const { data: roleData } = await supabase
                 .from('roles')
                 .select('name')
                 .eq('id', userProfile.role_id)
                 .maybeSingle();
-
-            if (roleError || !roleData) {
-                console.error(`Error fetching role for ID ${userProfile.role_id}:`, roleError);
-                if (userProfile.role_id === 1) roleName = 'Member';
-                else if (userProfile.role_id === 2) roleName = 'Admin';
-                else if (userProfile.role_id === 3) roleName = 'System Admin';
-            } else {
-                roleName = roleData.name;
-            }
+            dbRoleName = roleData?.name ?? null;
         }
+
+        const roleName = getRoleLabel(userProfile.role_id, dbRoleName);
 
         return { user: userProfile as User, roleName };
     } catch (error: unknown) {

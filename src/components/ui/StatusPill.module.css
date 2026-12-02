@@ -1,0 +1,62 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.sm {
+  padding: 2px 8px;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.paid,
+.ready {
+  background: var(--status-paid-bg);
+  color: var(--status-paid-fg);
+  border-color: var(--status-paid-border);
+}
+
+.pending {
+  background: var(--status-pending-bg);
+  color: var(--status-pending-fg);
+  border-color: var(--status-pending-border);
+}
+
+.requested {
+  background: var(--status-requested-bg);
+  color: var(--status-requested-fg);
+  border-color: var(--status-requested-border);
+}
+
+.collected,
+.neutral {
+  background: var(--status-collected-bg);
+  color: var(--status-collected-fg);
+  border-color: var(--status-collected-border);
+}
+
+.danger {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-fg);
+  border-color: var(--status-danger-border);
+}
+
+.primary {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary-border);
+}

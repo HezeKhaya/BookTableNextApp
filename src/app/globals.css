@@ -1,70 +1,135 @@
 :root {
-  /* Light Mode - White & Bronze */
-  --background: #ffffff;
-  --foreground: #1a1a1a;
+  color-scheme: light;
 
-  --primary: #cd7f32;
-  /* Bronze */
-  --primary-foreground: #ffffff;
+  /* ── Surfaces ────────────────────────────────────────────── */
+  --bg-canvas: #F1F5F2;          /* Soft sage mist page background */
+  --bg-surface: #FFFFFF;         /* Crisp white cards, modals, sheets */
+  --bg-surface-alt: #E7EFEA;     /* Eucalyptus recessed wells, inputs, steppers */
+  --bg-sidebar: #EBF2EE;         /* Desktop persistent left rail */
 
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
+  /* ── Borders ─────────────────────────────────────────────── */
+  --border-subtle: #D5E2DA;      /* Default card & divider border */
+  --border-strong: #B8CBC0;      /* Hover borders, focus rings, search dropdowns */
 
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
+  /* ── Ink / Text Hierarchy ────────────────────────────────── */
+  --text-primary: #10241E;       /* Deep forest ink — headings, KPI numerals, primary copy */
+  --text-secondary: #314B42;     /* Supporting copy, table cells, secondary labels */
+  --text-muted: #536E64;         /* Metadata, timestamps, placeholders */
 
-  --accent: #cd7f32;
-  --accent-foreground: #ffffff;
+  /* ── Brand Primary (Deep Botanical Forest) ───────────────── */
+  --primary: #1B5E4B;            /* Primary CTAs, active tabs, hero banner, FAB */
+  --primary-hover: #144A3B;      /* Hover / pressed primary */
+  --primary-soft: #E0F2EA;       /* Tinted primary pill / badge fill */
+  --primary-border: #A8DAC5;     /* Tinted primary border */
+  --primary-foreground: #FFFFFF; /* Text/icons on --primary */
 
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #cd7f32;
+  /* ── Semantic Status Palette (WCAG AA+ on light surfaces) ── */
+  /* Paid / Ready for Pickup / Approved */
+  --status-paid-fg: #1B5E4B;
+  --status-paid-bg: #E0F2EA;
+  --status-paid-border: #A8DAC5;
+
+  /* Pending EFT / Low Stock / Pending Approval */
+  --status-pending-fg: #9A4E04;
+  --status-pending-bg: #FEF3DC;
+  --status-pending-border: #F5CF86;
+
+  /* Order Requested */
+  --status-requested-fg: #552B87;
+  --status-requested-bg: #F3EBFC;
+  --status-requested-border: #D4BCF2;
+
+  /* Order Collected / Neutral Metadata */
+  --status-collected-fg: #314B42;
+  --status-collected-bg: #E7EFEA;
+  --status-collected-border: #D5E2DA;
+
+  /* Out of Stock / Destructive Actions / Validation Errors */
+  --status-danger-fg: #9F1239;
+  --status-danger-bg: #FFE8EE;
+  --status-danger-border: #F5B5C6;
+
+  /* ── Radii ───────────────────────────────────────────────── */
+  --radius-sm: 10px;             /* Small inline badges / compact buttons */
+  --radius-md: 14px;             /* Form inputs, nested well rows */
+  --radius-lg: 20px;             /* Standard cards */
+  --radius-xl: 24px;             /* Hero strips, KPI tiles, modals/sheets */
+  --radius-pill: 9999px;         /* Primary buttons, filter chips, pills, mobile dock */
+
+  /* ── Elevation / Shadows ─────────────────────────────────── */
+  --shadow-card: 0 2px 10px rgba(16, 36, 30, 0.05);
+  --shadow-float: 0 10px 28px rgba(16, 36, 30, 0.14);
+  --shadow-fab: 0 6px 18px rgba(27, 94, 75, 0.36);
+
+  /* ── Spacing & Layout ────────────────────────────────────── */
+  --sidebar-width: 240px;
+  --mobile-dock-height: 76px;
+  --content-max-width: 1120px;
+
+  /* ── Z-Index Layers ──────────────────────────────────────── */
+  --z-nav: 20;
+  --z-popover: 30;
+  --z-modal: 40;
+  --z-toast: 50;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Dark Mode - Very Dark Blue & Gold */
-    --background: #020a19;
-    /* Very Dark Blue */
-    --foreground: #ffffff;
-
-    --primary: #ffd700;
-    /* Gold */
-    --primary-foreground: #020a19;
-
-    --secondary: #1e293b;
-    --secondary-foreground: #ffffff;
-
-    --muted: #1e293b;
-    --muted-foreground: #94a3b8;
-
-    --accent: #ffd700;
-    --accent-foreground: #020a19;
-
-    --border: #1e293b;
-    --input: #1e293b;
-    --ring: #ffd700;
-  }
-}
-
-* {
+/* ── Reset & Base ──────────────────────────────────────────── */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-  padding: 0;
   margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--bg-canvas);
 }
 
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100%;
+  overflow-x: clip;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Typography Hierarchy ──────────────────────────────────── */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+h1 {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
 }
 
 a {
@@ -72,24 +137,72 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+button {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-weight: 600;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
 }
 
-.container {
-  width: 100%;
-  max-width: 1400px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 2rem;
-  padding-right: 2rem;
+button:disabled {
+  cursor: not-allowed;
 }
 
-@media (max-width: 640px) {
-  .container {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
+input,
+textarea,
+select {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text-primary);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Focus Accessibility ───────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+/* ── Images & Media ────────────────────────────────────────── */
+img,
+svg {
+  display: block;
+  max-width: 100%;
 }

@@ -13,65 +13,129 @@ export type UserWithRole = {
     role_name: string;
 };
 
-export async function getUsers() {
-    const supabase = await createClient();
-    // 1. Fetch Users
-    const { data: users, error: usersError } = await supabase
+const ROLE_LABELS: Record<number, string> = {
+    1: 'Pending Approval',
+    2: 'Book Keeper',
+    3: 'System Admin',
+};
+
+function revalidateUserPaths() {
+    revalidatePath('/');
+    revalidatePath('/users');
+}
+
+async function verifyAuthenticatedSystemAdmin(
+    supabase: Awaited<ReturnType<typeof createClient>>,
+    expectedAdminUserId?: string
+): Promise<{ authorized: boolean; error?: string }> {
+    const {
+        data: { user: authUser },
+        error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !authUser) {
+        return { authorized: false, error: 'Unauthorized: You must be signed in.' };
+    }
+
+    if (expectedAdminUserId && expectedAdminUserId !== authUser.id) {
+        return { authorized: false, error: 'Unauthorized: Caller session mismatch.' };
+    }
+
+    const { data: adminProfile, error: profileError } = await supabase
         .from('users')
-        .select('*')
-        .order('first_name', { ascending: true });
+        .select('role_id')
+        .eq('id', authUser.id)
+        .single();
+
+    if (profileError || !adminProfile || adminProfile.role_id !== 3) {
+        return { authorized: false, error: 'Unauthorized: Only System Admins can manage users.' };
+    }
+
+    return { authorized: true };
+}
+
+export async function getUsers(): Promise<{ users: UserWithRole[]; error?: string }> {
+    const supabase = await createClient();
+
+    const [{ data: users, error: usersError }, { data: roles }] = await Promise.all([
+        supabase
+            .from('users')
+            .select('*')
+            .order('first_name', { ascending: true }),
+        supabase
+            .from('roles')
+            .select('id, name'),
+    ]);
 
     if (usersError) {
         console.error('Error fetching users:', usersError);
-        return { users: [] };
+        return { users: [], error: 'Failed to fetch users.' };
     }
 
-    // 2. Fetch Roles mapping
-    const { data: roles, error: rolesError } = await supabase
-        .from('roles')
-        .select('id, name');
+    const dbRoleMap = (roles || []).reduce(
+        (acc, r) => {
+            acc[r.id] = r.name;
+            return acc;
+        },
+        {} as Record<number, string>
+    );
 
-    if (rolesError) {
-        console.error('Error fetching roles:', rolesError);
-        return { users: [] };
-    }
-
-    const roleMap = roles.reduce((acc, r) => {
-        acc[r.id] = r.name;
-        return acc;
-    }, {} as Record<number, string>);
-
-    const formattedUsers: UserWithRole[] = (users || []).map(u => ({
+    const formattedUsers: UserWithRole[] = (users || []).map((u) => ({
         id: u.id,
         first_name: u.first_name,
         last_name: u.last_name,
         email: u.email,
         phone_number: u.phone_number || '',
         role_id: u.role_id,
-        role_name: roleMap[u.role_id] || 'Unknown Role'
+        role_name: ROLE_LABELS[u.role_id] || dbRoleMap[u.role_id] || 'Unknown Role',
     }));
 
     return { users: formattedUsers };
 }
 
-export async function updateUserRole(userIdToEdit: string, newRoleId: number, adminUserId: string) {
+export async function approveUser(
+    userIdToApprove: string,
+    adminUserId?: string
+): Promise<{ success?: boolean; error?: string }> {
+    if (!userIdToApprove) {
+        return { error: 'Invalid user context.' };
+    }
+
     const supabase = await createClient();
-    if (!adminUserId || !userIdToEdit) {
-        return { error: 'Invalid user context' };
+    const authCheck = await verifyAuthenticatedSystemAdmin(supabase, adminUserId);
+    if (!authCheck.authorized) {
+        return { error: authCheck.error || 'Unauthorized: Only System Admins can approve users.' };
     }
 
-    // 1. Verify admin privilege
-    const { data: adminUser, error: adminError } = await supabase
+    const { error: updateError } = await supabase
         .from('users')
-        .select('role_id')
-        .eq('id', adminUserId)
-        .single();
+        .update({ role_id: 2 }) // Book Keeper
+        .eq('id', userIdToApprove);
 
-    if (adminError || !adminUser || adminUser.role_id !== 3) {
-        return { error: 'Unauthorized: Only System Admins can modify user roles.' };
+    if (updateError) {
+        console.error('Failed to approve user:', updateError);
+        return { error: 'A database error occurred while approving the user.' };
     }
 
-    // 2. Perform Update
+    revalidateUserPaths();
+    return { success: true };
+}
+
+export async function updateUserRole(
+    userIdToEdit: string,
+    newRoleId: number,
+    adminUserId?: string
+): Promise<{ success?: boolean; error?: string }> {
+    if (!userIdToEdit) {
+        return { error: 'Invalid user context.' };
+    }
+
+    const supabase = await createClient();
+    const authCheck = await verifyAuthenticatedSystemAdmin(supabase, adminUserId);
+    if (!authCheck.authorized) {
+        return { error: authCheck.error || 'Unauthorized: Only System Admins can modify user roles.' };
+    }
+
     const { error: updateError } = await supabase
         .from('users')
         .update({ role_id: newRoleId })
@@ -82,31 +146,28 @@ export async function updateUserRole(userIdToEdit: string, newRoleId: number, ad
         return { error: 'A database error occurred while updating the role.' };
     }
 
-    revalidatePath('/admin/users');
+    revalidateUserPaths();
     return { success: true };
 }
 
-export async function updateUserPhone(userIdToEdit: string, newPhone: string, adminUserId: string) {
+export async function updateUserPhone(
+    userIdToEdit: string,
+    newPhone: string,
+    adminUserId?: string
+): Promise<{ success?: boolean; error?: string }> {
+    if (!userIdToEdit) {
+        return { error: 'Invalid user context.' };
+    }
+
     const supabase = await createClient();
-    if (!adminUserId || !userIdToEdit) {
-        return { error: 'Invalid user context' };
+    const authCheck = await verifyAuthenticatedSystemAdmin(supabase, adminUserId);
+    if (!authCheck.authorized) {
+        return { error: authCheck.error || 'Unauthorized: Only System Admins can modify users.' };
     }
 
-    // 1. Verify admin privilege
-    const { data: adminUser, error: adminError } = await supabase
-        .from('users')
-        .select('role_id')
-        .eq('id', adminUserId)
-        .single();
-
-    if (adminError || !adminUser || adminUser.role_id !== 3) {
-        return { error: 'Unauthorized: Only System Admins can modify users.' };
-    }
-
-    // 2. Perform Update
     const { error: updateError } = await supabase
         .from('users')
-        .update({ phone_number: newPhone })
+        .update({ phone_number: newPhone.trim() })
         .eq('id', userIdToEdit);
 
     if (updateError) {
@@ -114,6 +175,6 @@ export async function updateUserPhone(userIdToEdit: string, newPhone: string, ad
         return { error: 'A database error occurred while updating the phone number.' };
     }
 
-    revalidatePath('/admin/users');
+    revalidateUserPaths();
     return { success: true };
 }

@@ -3,9 +3,7 @@ import { createClient } from '@/utils/supabase/server';
 
 export async function GET(request: Request) {
     const requestUrl = new URL(request.url);
-    console.log('--- AUTH CALLBACK HIT ---');
-    console.log('URL:', requestUrl.toString());
-    
+
     const code = requestUrl.searchParams.get('code');
     const errorParam = requestUrl.searchParams.get('error');
     const errorDescriptionParam = requestUrl.searchParams.get('error_description');
@@ -13,36 +11,38 @@ export async function GET(request: Request) {
     if (errorParam || errorDescriptionParam) {
         console.error('Supabase OAuth Error:', errorParam, errorDescriptionParam);
     }
-    const next = requestUrl.searchParams.get('next') ?? '/';
+
+    const rawNext = requestUrl.searchParams.get('next') ?? '/';
+    // Prevent open redirects
+    const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/';
 
     if (code) {
         const supabase = await createClient();
         const { error, data } = await supabase.auth.exchangeCodeForSession(code);
+
         if (!error && data.session) {
             const user = data.session.user;
 
-            // Ensure the user exists in the public.users table
+            // Ensure the user exists in public.users
             const { data: existingUser } = await supabase
                 .from('users')
-                .select('id')
+                .select('id, role_id')
                 .eq('id', user.id)
                 .maybeSingle();
 
+            let roleId = existingUser?.role_id ?? 1;
+
             if (!existingUser) {
-                // If the trigger failed (or didn't have metadata), insert them manually
-                console.log('Creating missing public.users profile for Google user:', user.id);
-                
-                // Extract possible name info from Google's metadata
                 const metadata = user.user_metadata || {};
                 const fullName = metadata.full_name || metadata.name || '';
-                
+
                 let firstName = 'Google';
                 let lastName = 'User';
-                
+
                 if (fullName) {
-                    const nameParts = fullName.split(' ');
-                    firstName = nameParts[0];
-                    lastName = nameParts.slice(1).join(' ') || '';
+                    const nameParts = fullName.trim().split(/\s+/);
+                    firstName = nameParts[0] || 'Google';
+                    lastName = nameParts.slice(1).join(' ') || 'User';
                 }
 
                 await supabase.from('users').insert({
@@ -50,16 +50,17 @@ export async function GET(request: Request) {
                     email: user.email,
                     first_name: firstName,
                     last_name: lastName,
-                    phone_number: '0000000000', // Dummy phone number
-                    role_id: 2, // Default role
-                    password: 'google-oauth-managed', // Dummy password
+                    phone_number: '0000000000',
+                    role_id: 1, // Default to Pending Approval until approved by a System Admin
+                    password: 'google-oauth-managed',
                 });
+                roleId = 1;
             }
 
-            return NextResponse.redirect(`${requestUrl.origin}${next}`);
+            const destination = roleId <= 1 ? '/pending-approval' : next;
+            return NextResponse.redirect(`${requestUrl.origin}${destination}`);
         }
     }
 
-    // Return the user to an error page with instructions
     return NextResponse.redirect(`${requestUrl.origin}/login?error=Could not authenticate with provider`);
 }
