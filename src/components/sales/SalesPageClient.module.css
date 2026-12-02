@@ -144,7 +144,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 260px;
+  width: 100%;
 }
 
 .searchIcon {
@@ -773,6 +773,11 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+
+  .searchWrap {
+    flex: 1 1 260px;
+    width: auto;
   }
 
   .searchInput {
